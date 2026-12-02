@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-02
+
+### Changed
+- **swift-cli-kit's minimum is now 3.0.0** (`from: "3.0.0"`; was `from: "2.8.0"`, which allowed only 2.x). No source change was needed: it builds with no changes to the code on 3.0.0, and all 137 tests pass (100 and 37). Anything that depends on this package now resolves SwiftCLIKit 3.x, so an app that also used SwiftCLIKit 2.x must move to 3.0.0 (`Documentation/MigratingTo3Guide.md` in swift-cli-kit).
+
 ## [0.5.0] - 2026-11-23
 
 ### Changed

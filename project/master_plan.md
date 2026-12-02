@@ -37,7 +37,7 @@ plan tracks delivery.
 - **Build System:** Swift Package Manager
 - **Testing:** Swift Testing framework
 - **Concurrency:** Swift 6 strict concurrency throughout
-- **Dependencies:** `swift-cli-kit` ≥ 2.3.0 (`SwiftCLIKit`, `SwiftCLIKitSSH`), `swift-identity`
+- **Dependencies:** `swift-cli-kit` ≥ 3.0.0 (`SwiftCLIKit`, `SwiftCLIKitSSH`), `swift-identity`
   ≥ 0.7.1. No other library dependency, by design. The SSH tests also name swift-nio and
   swift-nio-ssh, already resolved through swift-cli-kit, to drive a real NIOSSH client.
 
@@ -166,4 +166,4 @@ the app's next key. 2.4.0's `SSHServer.listen` and `ANSICodes.eraseLine` came fr
 
 ---
 
-**Last Updated:** 2026-10-27 (0.4.0 released after the merge's CI passed, on SwiftCLIKit 2.5.0 from the public repository; the finished 0.1 checklist moved to completed. Earlier the same day: 0.4 built: a device sign-in can be cancelled while it waits, on SwiftCLIKit 2.4.0 and 2.5.0, both made for it.) Earlier: 2026-10-26 (0.3.0 released after the merge's CI passed. Earlier the same day: 0.3 built from its approved proposal; 0.2.0 released, its roadmap items ticked, which the 0.2 PR left open. 0.1.0 released 2026-10-25.)
+**Last Updated:** 2026-12-02 (0.6.0: the minimum swift-cli-kit is 3.0.0, built and tested with no code change. Earlier: 2026-10-27 (0.4.0 released after the merge's CI passed, on SwiftCLIKit 2.5.0 from the public repository; the finished 0.1 checklist moved to completed. Earlier the same day: 0.4 built: a device sign-in can be cancelled while it waits, on SwiftCLIKit 2.4.0 and 2.5.0, both made for it.) Earlier: 2026-10-26 (0.3.0 released after the merge's CI passed. Earlier the same day: 0.3 built from its approved proposal; 0.2.0 released, its roadmap items ticked, which the 0.2 PR left open. 0.1.0 released 2026-10-25.))
