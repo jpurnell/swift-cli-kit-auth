@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-08
+
+### Changed
+- **swift-identity's minimum is now 0.15.0** (`from: "0.15.0"`; was `from: "0.11.0"`). No library source or public API changed. `Package.resolved` was resolved from the repositories `Package.swift` names: swift-identity 0.15.0, swift-cli-kit 3.0.3, swift-crypto 5.2.0, swift-nio 2.105.3, swift-nio-ssh 0.15.3, and SwiftSecureFileStore 1.0.0, which swift-identity 0.15.0 brings in. All 140 tests pass on those versions (103 and 37).
+- **swift-cli-kit's minimum is unchanged, 3.0.0.** Nothing here needs a later one. 3.0.3 is the newest version in the repository `Package.swift` names, and it is what the tests ran on.
+- **What an app gets from swift-identity 0.15.0.** This package writes no passphrase digest: `PromptedPassword` and `ConnectionPassword` pass a `Passphrase` to the app's `Authenticator`, and digests are written by the app's own enrolment code through SwiftIdentity. After the upgrade:
+  - A digest that code writes by default is `pbkdf2-sha512-c1` at 300,000 rounds (it was `pbkdf2-sha256-c1` at 600,000).
+  - Every stored `pbkdf2-sha256-c1` digest still verifies, so nobody is signed out by upgrading.
+  - A build on swift-identity before 0.15.0 cannot read a `pbkdf2-sha512-c1` digest. Once a new digest has been written, going back to an older build means reissuing those passphrases.
+  - `PassphraseVerifier.roundFloor` (210,000) is now the fewest rounds a stored digest may have and still be read. Enrolment code that passes it as the round count to write throws `roundsBelowFloor(requested: 210000, floor: 220000)`; name no round count, or use `PassphraseVerifier.writeRoundFloor`.
+  - An `Admission.factors` rule that compares a factor's `algorithm` with `"pbkdf2-sha256-c1"` exactly refuses a passphrase stored under the new scheme. Accept both names, or the `pbkdf2` prefix.
+
+### Added
+- **Tests for the digest change as an app meets it** (`PassphraseDigestUpgradeTests`, 3 tests): a digest written by default is reported as `pbkdf2-sha512-c1`; one stored under `pbkdf2-sha256-c1` still signs in and is reported as that; an `Admission.factors` rule naming the old scheme alone refuses the new one.
+
+### Fixed
+- **The test fixtures no longer write at the decode floor.** `IdentityFixture` and `PassphraseStoreFixture` wrote their passphrase verifiers at `PassphraseVerifier.roundFloor`, which swift-identity 0.15.0 refuses: 29 of the then 137 tests failed there (16 and 13), every one in fixture setup. Both fixtures now name no round count, so each verifier is written the way SwiftIdentity writes one by default. No assertion changed. The canned table in `Tests/SwiftCLIKitAuthTests/Fixtures.swift` still labels its passphrase factor `pbkdf2-sha256-c1`: it is a stand-in store that hashes nothing, and the one test that reads the label checks the `pbkdf2` prefix.
+
 ## [0.6.0] - 2026-12-02
 
 ### Changed

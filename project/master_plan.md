@@ -38,7 +38,7 @@ plan tracks delivery.
 - **Testing:** Swift Testing framework
 - **Concurrency:** Swift 6 strict concurrency throughout
 - **Dependencies:** `swift-cli-kit` ≥ 3.0.0 (`SwiftCLIKit`, `SwiftCLIKitSSH`), `swift-identity`
-  ≥ 0.7.1. No other library dependency, by design. The SSH tests also name swift-nio and
+  ≥ 0.15.0. No other library dependency, by design. The SSH tests also name swift-nio and
   swift-nio-ssh, already resolved through swift-cli-kit, to drive a real NIOSSH client.
 
 ### Module Structure
@@ -100,6 +100,15 @@ SignInPresenter ◀────────────────────�
 - [x] 0.2.0 released 2026-10-26 (PR #1), CI on `main` green.
 - [x] 0.3.0 released 2026-10-26 (PR #2), CI on `main` green.
 - [x] 0.4.0 released 2026-10-27 (PR #3), CI on `main` green.
+- [x] 0.5.0 released 2026-11-23: swift-crypto 5.1.2, swift-cli-kit 2.8.0 and swift-identity 0.11.0 are the minimums.
+- [x] 0.6.0 released 2026-12-02: swift-cli-kit 3.0.0 is the minimum.
+- [x] 0.7.0 prepared 2026-12-08: swift-identity 0.15.0 is the minimum, resolved from the repository
+      `Package.swift` names; swift-cli-kit's minimum stays 3.0.0 (3.0.3 resolved). The test fixtures
+      write passphrase verifiers at the default round count, because 0.15.0 refuses a write at
+      `PassphraseVerifier.roundFloor`; three tests cover the digest change as an app meets it.
+      140 tests pass. Earlier the same day this was recorded as blocked, because 0.15.0 was not yet
+      in that repository; it was published later that day.
+- [ ] Tag and push 0.7.0 (`v0.7.0`), then check CI on `main`.
 
 ---
 
@@ -166,4 +175,4 @@ the app's next key. 2.4.0's `SSHServer.listen` and `ANSICodes.eraseLine` came fr
 
 ---
 
-**Last Updated:** 2026-12-02 (0.6.0: the minimum swift-cli-kit is 3.0.0, built and tested with no code change. Earlier: 2026-10-27 (0.4.0 released after the merge's CI passed, on SwiftCLIKit 2.5.0 from the public repository; the finished 0.1 checklist moved to completed. Earlier the same day: 0.4 built: a device sign-in can be cancelled while it waits, on SwiftCLIKit 2.4.0 and 2.5.0, both made for it.) Earlier: 2026-10-26 (0.3.0 released after the merge's CI passed. Earlier the same day: 0.3 built from its approved proposal; 0.2.0 released, its roadmap items ticked, which the 0.2 PR left open. 0.1.0 released 2026-10-25.))
+**Last Updated:** 2026-12-08 (0.7.0 prepared: the swift-identity minimum is 0.15.0, in Technology Stack too, which still said 0.7.1; 0.5.0, 0.6.0 and 0.7.0 added to Current Status, which stopped at 0.4.0; the tag and push are the open item. Earlier: 2026-12-02 (0.6.0: the minimum swift-cli-kit is 3.0.0, built and tested with no code change. Earlier: 2026-10-27 (0.4.0 released after the merge's CI passed, on SwiftCLIKit 2.5.0 from the public repository; the finished 0.1 checklist moved to completed. Earlier the same day: 0.4 built: a device sign-in can be cancelled while it waits, on SwiftCLIKit 2.4.0 and 2.5.0, both made for it.) Earlier: 2026-10-26 (0.3.0 released after the merge's CI passed. Earlier the same day: 0.3 built from its approved proposal; 0.2.0 released, its roadmap items ticked, which the 0.2 PR left open. 0.1.0 released 2026-10-25.)))

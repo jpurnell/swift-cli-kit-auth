@@ -56,6 +56,10 @@ actor Roster {
 
 /// Two people, ada and grace, each with a passphrase (knowledge) and a bearer key (possession),
 /// in a real `FileCredentialStore` in a fresh private directory.
+///
+/// The verifiers name no round count, so each is written the way the resolved SwiftIdentity writes
+/// one by default. `PassphraseVerifier.roundFloor` is the fewest rounds it will read, and from
+/// SwiftIdentity 0.15.0 writing at that count is refused.
 struct IdentityFixture {
     static let adaPassphrase = Passphrase(subjectID: "ada", secret: "correct horse battery staple")
     static let gracePassphrase = Passphrase(subjectID: "grace", secret: "tr0ub4dor and three more words")
@@ -77,7 +81,10 @@ struct IdentityFixture {
         #expect(chmod(path, 0o600) == 0)
     }
 
-    init() throws {
+    /// - Parameter adaScheme: The scheme ada's passphrase digest is stored under. The default is
+    ///   the one the resolved SwiftIdentity writes; a test names an older one to stand for a
+    ///   digest stored before an upgrade.
+    init(adaScheme: any PassphraseScheme = PassphraseSchemes.standard.writing) throws {
         let url = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
             .appendingPathComponent("AccessLease-\(UUID().uuidString)", isDirectory: true).standardized
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
@@ -85,8 +92,8 @@ struct IdentityFixture {
         let directory = url.path
 
         var generator = SplitMix64(seed: 0x5EED)
-        let ada = try PassphraseVerifier(for: Self.adaPassphrase, using: &generator, rounds: PassphraseVerifier.roundFloor)
-        let grace = try PassphraseVerifier(for: Self.gracePassphrase, using: &generator, rounds: PassphraseVerifier.roundFloor)
+        let ada = try PassphraseVerifier(for: Self.adaPassphrase, using: &generator, scheme: adaScheme)
+        let grace = try PassphraseVerifier(for: Self.gracePassphrase, using: &generator)
         let adaKey = try #require(FileCredentialStore.storedDigest(for: Self.adaKey))
         let graceKey = try #require(FileCredentialStore.storedDigest(for: Self.graceKey))
 

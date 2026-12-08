@@ -3,13 +3,13 @@
 Account sign-in for [SwiftCLIKit](https://github.com/jpurnell/swift-cli-kit) apps, on
 [SwiftIdentity](https://github.com/jpurnell/swift-identity).
 
-**Status: 0.6.0.** Command-line sign-in (a password, a one-time code, or an OAuth device
+**Status: 0.7.0.** Command-line sign-in (a password, a one-time code, or an OAuth device
 sign-in) that can stay signed in between runs, SSH password sign-in, and SSH apps with accounts:
 remembered SSH keys and an SSH sign-in gate.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/jpurnell/swift-cli-kit-auth.git", from: "0.6.0"),
+    .package(url: "https://github.com/jpurnell/swift-cli-kit-auth.git", from: "0.7.0"),
 ]
 ```
 
@@ -46,6 +46,14 @@ dependencies: [
 
 - Ctrl-C or Escape cancels a device sign-in while it waits for approval, and stops the flow's
   polling. Requires swift-cli-kit 3.0.0 and swift-crypto 5.1.2 or later.
+
+## What 0.7 changes
+
+- Requires swift-identity 0.15.0, whose default passphrase digest is `pbkdf2-sha512-c1` at 300,000
+  rounds. This package writes no digest; your enrolment code does, through SwiftIdentity. Stored
+  `pbkdf2-sha256-c1` digests still verify. A build on swift-identity before 0.15.0 cannot read a
+  new digest, and an `Admission.factors` rule that names `pbkdf2-sha256-c1` exactly needs the new
+  name added. See [CHANGELOG.md](CHANGELOG.md).
 
 See **[AccountSignInGuide.md](AccountSignInGuide.md)**.
 

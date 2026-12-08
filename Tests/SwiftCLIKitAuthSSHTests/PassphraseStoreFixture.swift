@@ -33,8 +33,10 @@ struct SplitMix64: RandomNumberGenerator {
 /// A real SwiftIdentity `FileCredentialStore` in a fresh temporary directory, holding one
 /// passphrase for `ada` and a roster entry for `grace`, who has none.
 ///
-/// The verifier is derived at `PassphraseVerifier.roundFloor`, the fewest rounds swift-crypto
-/// will derive with: the same code path as production at a third of the default's cost.
+/// The verifier names no round count, so it is written the way the resolved SwiftIdentity writes
+/// one by default: the same code path, scheme and cost as production.
+/// `PassphraseVerifier.roundFloor` is the fewest rounds it will read, and from SwiftIdentity 0.15.0
+/// writing at that count is refused.
 struct PassphraseStoreFixture {
     /// The subject holding a passphrase.
     static let subjectID = "ada"
@@ -60,7 +62,7 @@ struct PassphraseStoreFixture {
         var generator = SplitMix64(seed: 20_261_025)
         let verifier = try PassphraseVerifier(
             for: Passphrase(subjectID: Self.subjectID, secret: Self.secret),
-            using: &generator, rounds: PassphraseVerifier.roundFloor
+            using: &generator
         )
         try Self.write("""
             ada     person   active
