@@ -48,6 +48,11 @@ in.
 
 - ``Admission``
 
+### Upgrading stored passphrases
+
+- <doc:UpgradingStoredPassphrases>
+- ``PassphraseUpgrading``
+
 ### Holding the session
 
 - ``AccessLease``

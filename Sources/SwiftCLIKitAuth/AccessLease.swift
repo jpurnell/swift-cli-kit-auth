@@ -43,6 +43,8 @@ public struct StepUp: Sendable {
     public let authenticator: Authenticator
     /// How the sources talk to the person, and where "Sign-in failed" is shown.
     public let presenter: any SignInPresenter
+    /// Whether a stored passphrase digest is reported or replaced when a step-up verifies it.
+    public let upgrading: PassphraseUpgrading
 
     /// Creates a step-up.
     /// - Parameters:
@@ -50,10 +52,16 @@ public struct StepUp: Sendable {
     ///     throws ends the step-up.
     ///   - authenticator: SwiftIdentity's authenticator, over the app's stores.
     ///   - presenter: How to talk to the person.
-    public init(sources: [any CredentialSource], authenticator: Authenticator, presenter: any SignInPresenter) {
+    ///   - upgrading: The app's choice about stored passphrase digests, the one it signs in
+    ///     with. ``PassphraseUpgrading/never`` by default.
+    public init(
+        sources: [any CredentialSource], authenticator: Authenticator, presenter: any SignInPresenter,
+        upgrading: PassphraseUpgrading = .never
+    ) {
         self.sources = sources
         self.authenticator = authenticator
         self.presenter = presenter
+        self.upgrading = upgrading
     }
 }
 
@@ -184,6 +192,11 @@ public actor AccessLease {
     /// result is accepted only if it proves the **same** subject at `minimum` or above. It then
     /// becomes ``authentication``.
     ///
+    /// The step-up's credentials are authenticated under its ``StepUp/upgrading``: with a choice
+    /// other than ``PassphraseUpgrading/never``, the app hears what was found or done about a
+    /// passphrase digest as soon as the credentials verify, whether or not the step-up is then
+    /// accepted.
+    ///
     /// - Parameters:
     ///   - minimum: The assurance required.
     ///   - maximumAge: How recently it must have been proven, or `nil` for any age.
@@ -207,7 +220,7 @@ public actor AccessLease {
             if presented != nil { break }
         }
         guard let presented,
-              let proven = await stepUp.authenticator.authentication(for: presented),
+              let proven = await stepUp.upgrading.authentication(for: presented, by: stepUp.authenticator),
               proven.subject.id == subjectID,
               proven.assurance >= minimum
         else {

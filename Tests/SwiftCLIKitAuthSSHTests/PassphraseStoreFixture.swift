@@ -4,6 +4,7 @@
 
 import Foundation
 import SwiftIdentity
+import UpgradeFixtures
 #if canImport(Darwin)
 import Darwin
 #elseif canImport(Glibc)
@@ -75,6 +76,16 @@ struct PassphraseStoreFixture {
         let store = try FileCredentialStore(directory: directory.path)
         self.directory = directory
         self.authenticator = Authenticator(stores: [store], audit: nil, now: { Date() })
+    }
+
+    /// An authenticator over a copy of the directory SwiftIdentity 0.14.0 wrote: `ada`'s digest is
+    /// outdated, `grace`'s is current.
+    /// - Parameters:
+    ///   - directory: The copy.
+    ///   - kind: Which store the authenticator asks.
+    init(over directory: OldDigestDirectory, store kind: OldDigestDirectory.StoreKind) throws {
+        self.directory = directory.url
+        self.authenticator = Authenticator(stores: [try directory.store(kind)], audit: nil, now: { Date() })
     }
 
     /// Removes the directory.

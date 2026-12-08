@@ -36,7 +36,10 @@ public enum CLISignIn {
     /// - A subject that resolves but isn't admitted fails the sign-in at once.
     ///
     /// Every failure shows ``SignInPrompt/failed`` and nothing more: why is for SwiftIdentity's
-    /// audit, through the `Authenticator`'s caller-facing `authentication(for:)`, which can't say.
+    /// audit. With the default ``PassphraseUpgrading/never`` the `Authenticator` is asked through
+    /// its caller-facing `authentication(for:)`, which can't say; with any other choice it is
+    /// asked through `authenticate(_:upgrading:)`, and the reason is dropped where the answer is
+    /// read, before any source, presenter or admission rule sees it.
     ///
     /// - Parameters:
     ///   - sources: Tried in order.
@@ -50,6 +53,9 @@ public enum CLISignIn {
     ///     goes unnoticed.
     ///   - now: The wall clock, the one `sessions` reads.
     ///   - clock: What the lease's re-checks sleep on.
+    ///   - upgrading: Whether a stored passphrase digest is reported or replaced at this sign-in
+    ///     and at the lease's step-ups, and who is told. ``PassphraseUpgrading/never`` by default,
+    ///     which asks nothing and writes nothing.
     ///   - generator: The randomness the session token is drawn from.
     /// - Returns: The admitted person's lease, which can step up through the same sources.
     /// - Throws: ``SignInError/failed``, ``SignInError/cancelled`` or ``SignInError/inputEnded``.
@@ -63,15 +69,19 @@ public enum CLISignIn {
         reresolveEvery: Duration,
         now: @escaping @Sendable () -> Date = { Date() },
         clock: any Clock<Duration> = ContinuousClock(),
+        upgrading: PassphraseUpgrading = .never,
         generator: inout Generator
     ) async throws -> AccessLease {
         let (authentication, _) = try await SignInRun.authenticate(
-            sources, authenticator: authenticator, admission: admission, presenter: presenter
+            sources, authenticator: authenticator, admission: admission, presenter: presenter,
+            upgrading: upgrading
         )
         return await AccessLease(
             authentication: authentication, sessions: sessions, lifetime: lifetime,
             reresolveEvery: reresolveEvery,
-            stepUp: StepUp(sources: sources, authenticator: authenticator, presenter: presenter),
+            stepUp: StepUp(
+                sources: sources, authenticator: authenticator, presenter: presenter, upgrading: upgrading
+            ),
             now: now, clock: clock, generator: &generator
         )
     }
@@ -86,14 +96,19 @@ package enum SignInRun {
     /// that throws stops the run, a cancellation or end of input rethrown as itself and anything
     /// else as ``SignInError/failed``. A resolved subject that isn't admitted fails at once. Every
     /// failure shows ``SignInPrompt/failed`` first.
+    ///
+    /// Each source's credentials are authenticated under `upgrading`, so the app hears about a
+    /// stored passphrase digest as soon as the credentials verify, before admission is asked.
     /// - Returns: The authentication, and the credentials that produced it.
     package static func authenticate(
         _ sources: [any CredentialSource], authenticator: Authenticator, admission: Admission,
-        presenter: any SignInPresenter
+        presenter: any SignInPresenter, upgrading: PassphraseUpgrading
     ) async throws -> (Authentication, [any Credential]) {
         let found: Found
         do {
-            found = try await firstResolving(sources, authenticator: authenticator, presenter: presenter)
+            found = try await firstResolving(
+                sources, authenticator: authenticator, presenter: presenter, upgrading: upgrading
+            )
         } catch SignInError.cancelled {
             throw SignInError.cancelled
         } catch SignInError.inputEnded {
@@ -121,12 +136,13 @@ package enum SignInRun {
     /// The first source's credentials that resolve, or ``SignInError/failed`` if none do. A
     /// source whose credentials don't resolve is told so before the next is asked.
     private static func firstResolving(
-        _ sources: [any CredentialSource], authenticator: Authenticator, presenter: any SignInPresenter
+        _ sources: [any CredentialSource], authenticator: Authenticator, presenter: any SignInPresenter,
+        upgrading: PassphraseUpgrading
     ) async throws -> Found {
         let context = SignInContext(presenter: presenter)
         for source in sources {
             guard let gathered = try await gather(source, context) else { continue }
-            if let authentication = await authenticator.authentication(for: gathered.credentials) {
+            if let authentication = await upgrading.authentication(for: gathered.credentials, by: authenticator) {
                 return Found(authentication: authentication, credentials: gathered.credentials, observe: gathered.observe)
             }
             await gathered.observe(.unresolved)

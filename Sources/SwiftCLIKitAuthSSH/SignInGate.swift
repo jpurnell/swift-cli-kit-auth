@@ -92,6 +92,9 @@ public struct SignInGate: Sendable {
     public let keys: SSHKeyStore?
     /// How long a remembered key stands for its subject. No default: the deployer's call.
     public let rememberFor: Duration
+    /// Whether a stored passphrase digest is reported or replaced when a source or a step-up
+    /// verifies it.
+    public let upgrading: PassphraseUpgrading
     private let sessions: SessionStore
     private let sessionLifetime: TimeInterval
     private let reresolveEvery: Duration
@@ -112,6 +115,9 @@ public struct SignInGate: Sendable {
     ///   - reresolveEvery: How often a lease re-checks its session.
     ///   - now: The wall clock, the one `sessions` and `keys` read.
     ///   - clock: What leases sleep on between re-checks.
+    ///   - upgrading: The app's choice about stored passphrase digests, for the gate's sources
+    ///     and each lease's step-ups. `PassphraseUpgrading.never` by default. A password verified
+    ///     at connect was verified by ``ConnectionPassword``, which takes its own.
     ///   - generator: Makes the randomness each session's lease token is drawn from, such as
     ///     `{ SystemRandomNumberGenerator() }`. No default, as SwiftIdentity's `SessionStore` takes
     ///     none: a predictable token is a forgeable one, so the choice is made where it can be seen.
@@ -126,6 +132,7 @@ public struct SignInGate: Sendable {
         reresolveEvery: Duration,
         now: @escaping @Sendable () -> Date = { Date() },
         clock: any Clock<Duration> = ContinuousClock(),
+        upgrading: PassphraseUpgrading = .never,
         generator: @escaping @Sendable () -> any RandomNumberGenerator & Sendable
     ) {
         self.sources = sources
@@ -138,6 +145,7 @@ public struct SignInGate: Sendable {
         self.reresolveEvery = reresolveEvery
         self.now = now
         self.clock = clock
+        self.upgrading = upgrading
         self.makeGenerator = generator
     }
 
@@ -173,7 +181,9 @@ public struct SignInGate: Sendable {
         return await AccessLease(
             authentication: authentication, sessions: sessions, lifetime: sessionLifetime,
             reresolveEvery: reresolveEvery,
-            stepUp: StepUp(sources: sources, authenticator: authenticator, presenter: presenter),
+            stepUp: StepUp(
+                sources: sources, authenticator: authenticator, presenter: presenter, upgrading: upgrading
+            ),
             now: now, clock: clock, generator: &generator
         )
     }
@@ -188,7 +198,10 @@ public struct SignInGate: Sendable {
             return atConnect
         }
         let (authentication, _) = try await ConnectionKey.$connection.withValue(session.clientIdentity) {
-            try await SignInRun.authenticate(sources, authenticator: authenticator, admission: admission, presenter: presenter)
+            try await SignInRun.authenticate(
+                sources, authenticator: authenticator, admission: admission, presenter: presenter,
+                upgrading: upgrading
+            )
         }
         return authentication
     }

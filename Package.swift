@@ -16,7 +16,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/jpurnell/swift-cli-kit.git", from: "3.0.0"),
-        .package(url: "https://github.com/jpurnell/swift-identity.git", from: "0.15.0"),
+        .package(url: "https://github.com/jpurnell/swift-identity.git", from: "0.16.0"),
         // Apple's, and already resolved through swift-cli-kit, so it adds nothing to download.
         .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.4.3"),
         // Apple's, and already resolved through swift-identity: SHA-256 for SSH key fingerprints.
@@ -44,10 +44,19 @@ let package = Package(
                 .product(name: "Crypto", package: "swift-crypto"),
             ]
         ),
+        // Test support only, and no product: a credential directory an earlier SwiftIdentity wrote,
+        // and the doubles both test targets use around it.
+        .target(
+            name: "UpgradeFixtures",
+            dependencies: [.product(name: "SwiftIdentity", package: "swift-identity")],
+            path: "Tests/UpgradeFixtures",
+            resources: [.copy("identity-0.14.0")]
+        ),
         .testTarget(
             name: "SwiftCLIKitAuthTests",
             dependencies: [
                 "SwiftCLIKitAuth",
+                "UpgradeFixtures",
                 .product(name: "SwiftCLIKit", package: "swift-cli-kit"),
                 .product(name: "SwiftIdentity", package: "swift-identity"),
             ]
@@ -56,6 +65,7 @@ let package = Package(
             name: "SwiftCLIKitAuthSSHTests",
             dependencies: [
                 "SwiftCLIKitAuthSSH",
+                "UpgradeFixtures",
                 .product(name: "SwiftCLIKitSSH", package: "swift-cli-kit"),
                 .product(name: "SwiftIdentity", package: "swift-identity"),
                 .product(name: "SwiftIdentityConformance", package: "swift-identity"),

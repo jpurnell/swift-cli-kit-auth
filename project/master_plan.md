@@ -25,6 +25,10 @@ plan tracks delivery.
   `Authenticator`; this package gathers credentials, shows prompts, admits, and holds the session.
 - **Refusals stay private.** It consumes `Authenticator.authentication(for:)`, the statically
   dispatched form, so no layer here can print a reason. Every refusal reads "Sign-in failed".
+  Since 0.8.0 that is true as written only for the default: when the app asks about digest
+  upgrades, `Authenticator.authenticate(_:upgrading:)` is called, whose answer carries the reason,
+  and one non-public function (`PassphraseUpgrading.authentication(for:by:)`) drops it. The
+  property now rests on that function, not on the type system.
 - **No method's package is a dependency.** Device sign-in takes the app's closure, so swift-oauth is
   the app's dependency, not ours (rev 9).
 
@@ -38,7 +42,7 @@ plan tracks delivery.
 - **Testing:** Swift Testing framework
 - **Concurrency:** Swift 6 strict concurrency throughout
 - **Dependencies:** `swift-cli-kit` ≥ 3.0.0 (`SwiftCLIKit`, `SwiftCLIKitSSH`), `swift-identity`
-  ≥ 0.15.0. No other library dependency, by design. The SSH tests also name swift-nio and
+  ≥ 0.16.0. No other library dependency, by design. The SSH tests also name swift-nio and
   swift-nio-ssh, already resolved through swift-cli-kit, to drive a real NIOSSH client.
 
 ### Module Structure
@@ -61,6 +65,7 @@ Sources/SwiftCLIKitAuthSSH/   ConnectionPassword (0.1); SignInGate, SSHKeyStore 
 | `TokenCache` / `FileTokenCache` | Where a remembered device token lives between runs; owner-only file, refused if exposed |
 | `RememberedToken` | Presents the remembered token; forgets it when it no longer signs the person in |
 | `SSHKeyStore` / `ConnectionKey` / `SignInGate` | Experience B: remembered SSH keys, and the gate that signs each SSH connection in |
+| `PassphraseUpgrading` | The app's choice about a stored passphrase digest at sign-in: `never` (default), `report`, or `rewrite` with the app's generator; and the closure told the outcomes. The one place an `Authenticator` is asked (0.8) |
 | `ConnectionPassword` | An `SSHClientVerifier`: the SSH password, resolved through the `Authenticator` and admitted, attached as the session's `Authentication` |
 
 ### Data Flow
@@ -85,6 +90,10 @@ SignInPresenter ◀────────────────────�
 4. **The lease re-resolves a session token, never the credentials** (rev 9): no secret is kept,
    no KDF re-runs; revocation at an IdP takes effect at the next sign-in.
 5. **Device sign-in takes a closure** (rev 9), so this package never depends on swift-oauth.
+6. **The app chooses whether a stored digest is upgraded** (0.8.0, the owner's decision): this
+   package doesn't own the credential store, so it passes the choice through, defaults to asking
+   nothing, takes the salt's generator from the app, and hands every outcome back. No outcome
+   changes a sign-in.
 
 ---
 
@@ -108,7 +117,13 @@ SignInPresenter ◀────────────────────�
       `PassphraseVerifier.roundFloor`; three tests cover the digest change as an app meets it.
       140 tests pass. Earlier the same day this was recorded as blocked, because 0.15.0 was not yet
       in that repository; it was published later that day.
-- [ ] Tag and push 0.7.0 (`v0.7.0`), then check CI on `main`.
+- [x] 0.7.0 tagged and pushed: `v0.7.0` is on the public repository at the 0.7.0 commit (seen
+      2026-12-08). CI on `main` was not looked at when this line was ticked.
+- [x] 0.8.0 prepared 2026-12-08: `PassphraseUpgrading` passes the app's choice about upgrading a
+      stored passphrase digest through command-line sign-in, step-up, the SSH gate and the SSH
+      connection password; swift-identity 0.16.0 is the minimum; swift-cli-kit's stays 3.0.0.
+      159 tests pass.
+- [ ] Tag and push 0.8.0 (`v0.8.0`), then check CI on `main`.
 
 ---
 
@@ -168,6 +183,14 @@ the app's next key. 2.4.0's `SSHServer.listen` and `ANSICodes.eraseLine` came fr
 - [x] `SignInPresenter.watchForCancel()`; `DeviceSignIn` races its flow against it
 - [x] SSH wire tests without `@testable`; `ANSICodes.eraseLine`
 
+### 0.8: upgrading a stored passphrase digest at sign-in (prepared as 0.8.0, 2026-12-08)
+Not on any earlier roadmap: it follows swift-identity 0.16.0, which added the capability the same
+day. 0.7.0's notes said "this package writes no digest", and that is still so: the store writes,
+and only when the app chooses `rewrite`.
+- [x] `PassphraseUpgrading` (`never`, `report`, `rewrite`), `upgrading:` on `CLISignIn.signIn`,
+      `StepUp`, `SignInGate`, `ConnectionPassword`
+- [x] Tests against a directory swift-identity 0.14.0 wrote; DocC article, README, guide
+
 ### Future
 - Proposal §14: SSH certificates (blocked upstream), biometric unlock, a SwiftUI presenter,
   authorization-code + loopback for desktop CLIs, Keychain-backed stores (including a Keychain
@@ -175,4 +198,4 @@ the app's next key. 2.4.0's `SSHServer.listen` and `ANSICodes.eraseLine` came fr
 
 ---
 
-**Last Updated:** 2026-12-08 (0.7.0 prepared: the swift-identity minimum is 0.15.0, in Technology Stack too, which still said 0.7.1; 0.5.0, 0.6.0 and 0.7.0 added to Current Status, which stopped at 0.4.0; the tag and push are the open item. Earlier: 2026-12-02 (0.6.0: the minimum swift-cli-kit is 3.0.0, built and tested with no code change. Earlier: 2026-10-27 (0.4.0 released after the merge's CI passed, on SwiftCLIKit 2.5.0 from the public repository; the finished 0.1 checklist moved to completed. Earlier the same day: 0.4 built: a device sign-in can be cancelled while it waits, on SwiftCLIKit 2.4.0 and 2.5.0, both made for it.) Earlier: 2026-10-26 (0.3.0 released after the merge's CI passed. Earlier the same day: 0.3 built from its approved proposal; 0.2.0 released, its roadmap items ticked, which the 0.2 PR left open. 0.1.0 released 2026-10-25.)))
+**Last Updated:** 2026-12-08 (0.8.0 prepared: `PassphraseUpgrading` added to Key Types, decision 6 added, the swift-identity minimum in Technology Stack raised to 0.16.0, the "Refusals stay private" differentiator qualified for the non-default choices, the 0.7.0 tag item ticked, and a 0.8 roadmap section added; the 0.8.0 tag and push are the open item. Earlier the same day: 0.7.0 prepared: the swift-identity minimum is 0.15.0, in Technology Stack too, which still said 0.7.1; 0.5.0, 0.6.0 and 0.7.0 added to Current Status, which stopped at 0.4.0; the tag and push are the open item. Earlier: 2026-12-02 (0.6.0: the minimum swift-cli-kit is 3.0.0, built and tested with no code change. Earlier: 2026-10-27 (0.4.0 released after the merge's CI passed, on SwiftCLIKit 2.5.0 from the public repository; the finished 0.1 checklist moved to completed. Earlier the same day: 0.4 built: a device sign-in can be cancelled while it waits, on SwiftCLIKit 2.4.0 and 2.5.0, both made for it.) Earlier: 2026-10-26 (0.3.0 released after the merge's CI passed. Earlier the same day: 0.3 built from its approved proposal; 0.2.0 released, its roadmap items ticked, which the 0.2 PR left open. 0.1.0 released 2026-10-25.)))

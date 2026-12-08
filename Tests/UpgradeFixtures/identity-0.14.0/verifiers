@@ -1,0 +1,2 @@
+# subject kind sha256-of-key expiry-or-dash (digests only; the keys are not stored)
+ada passphrase pbkdf2-sha256-c1$600000$3xv73nw0Ip1ZkXe0nF3BwA$fzWmuYdt9299uvBfehrEY4lT9-E5YL55_AWJfaMjjqQ -

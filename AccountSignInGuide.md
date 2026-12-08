@@ -217,6 +217,38 @@ tripwire: it is refused, and audited as a honeypot.
 - Revocation **at an identity provider** is seen at the next sign-in, not mid-session: the lease
   asks your local roster, not the IdP, so the IdP isn't called every few minutes.
 
+## Upgrading stored passphrases
+
+A digest written by an older SwiftIdentity still verifies, and can be replaced only when its
+owner signs in. Your app chooses, with one `PassphraseUpgrading` value passed wherever it signs
+people in:
+
+```swift
+let upgrading = PassphraseUpgrading.rewrite(generator: { SystemRandomNumberGenerator() }) { upgrades in
+    for upgrade in upgrades { log(String(describing: upgrade)) }
+}
+
+let lease = try await CLISignIn.signIn(
+    sources: [PromptedPassword()], authenticator: authenticator, admission: .anyone,
+    presenter: presenter, sessions: sessions, lifetime: 8 * 3600, reresolveEvery: .seconds(300),
+    upgrading: upgrading, generator: &generator
+)
+let verifier = ConnectionPassword(authenticator: authenticator, upgrading: upgrading)
+```
+
+- `.never` is the default: nothing is asked, nothing is written.
+- `.report(outcomes:)` asks and writes nothing.
+- `.rewrite(generator:parameters:outcomes:)` replaces an outdated digest after a correct
+  passphrase. The salt is drawn from the generator your closure makes.
+
+`outcomes` is told what each store answered, once per successful authentication and before your
+admission rule; never for a refusal. No outcome changes a sign-in. `SSHKeyStore` holds no
+passphrase and answers `unsupported`.
+
+**Before `.rewrite`, every reader and every administration tool of the verifiers file MUST be on
+SwiftIdentity 0.16.0 or later.** The README's "Upgrading stored passphrases" has the order, the
+new `verifiers.lock` file, the one-time throttle reset and what going back means.
+
 ## Not yet
 
 - **A Keychain-backed `TokenCache`.** `FileTokenCache` is the only one so far; a Keychain cache

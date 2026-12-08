@@ -1,5 +1,5 @@
 {
-  "originHash" : "ba712645efe15c43a826664a6ac4021c4267c249791e15f4c93267c643273b9a",
+  "originHash" : "97641ee4ee6a1c50ab13fd7eb622b9ddd4d403a09e6b277b78b60ec61083926e",
   "pins" : [
     {
       "identity" : "designtokens",
@@ -78,8 +78,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/swift-identity.git",
       "state" : {
-        "revision" : "608cfe5d4c84702e7dbf3acedaf5ae4365faa012",
-        "version" : "0.15.0"
+        "revision" : "c86384248fd0241e0468b2771cc995bf8d06f64a",
+        "version" : "0.16.0"
       }
     },
     {

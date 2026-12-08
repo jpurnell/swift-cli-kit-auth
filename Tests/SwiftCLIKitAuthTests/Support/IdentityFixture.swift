@@ -12,6 +12,7 @@ import os
 import SwiftCLIKitAuth
 import SwiftIdentity
 import Testing
+import UpgradeFixtures
 
 /// A wall-clock stand-in the test moves by hand.
 struct TestDate: Sendable {
@@ -113,6 +114,21 @@ struct IdentityFixture {
         self.authenticator = Authenticator(
             stores: [try FileCredentialStore(directory: directory, now: now)], audit: nil, now: now
         )
+        self.sessions = SessionStore(subjects: { id in await roster.subject(id: id) }, now: now)
+    }
+
+    /// The same wiring over a copy of the directory SwiftIdentity 0.14.0 wrote: `ada`'s digest is
+    /// outdated, `grace`'s is current.
+    /// - Parameters:
+    ///   - directory: The copy.
+    ///   - kind: Which store the authenticator asks.
+    init(over directory: OldDigestDirectory, store kind: OldDigestDirectory.StoreKind) throws {
+        let date = TestDate()
+        let now: @Sendable () -> Date = { date.instant }
+        let roster = try Roster(directory: directory.path, now: now)
+        self.date = date
+        self.roster = roster
+        self.authenticator = Authenticator(stores: [try directory.store(kind, now: now)], audit: nil, now: now)
         self.sessions = SessionStore(subjects: { id in await roster.subject(id: id) }, now: now)
     }
 

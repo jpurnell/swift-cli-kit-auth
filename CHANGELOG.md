@@ -7,6 +7,102 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-08
+
+An app can now have a stored passphrase digest reported or upgraded when its owner signs in.
+**Opt-in:** an app that names no choice asks nothing and writes nothing, as on 0.7.0. Additive:
+nothing public was removed, and every call that compiled on 0.7.0 compiles unchanged. One function
+and four initialisers gained a parameter with a default, so the only code that must change is code
+that names one of them as a function value by its full list of labels. The minor version carries
+it because it is new public API and a higher minimum for swift-identity.
+
+### Read this before choosing a rewrite
+- **Before any process chooses `.rewrite`, every reader and every administration tool of that
+  verifiers file MUST be on swift-identity 0.16.0 or later.** A reader before 0.15.0 refuses the
+  whole verifiers file once it holds an upgraded digest. An administration tool before 0.16.0
+  takes no lock, so its change and an upgrade can erase each other. Depending on this version
+  puts your app on 0.16.0 and says nothing about the other programs that share the file.
+- **A rewrite makes the signing-in process a writer of the verifiers file**, and a
+  `verifiers.lock` file (empty, owner-only) appears beside it. Leave it there.
+- **Each upgraded person's failed-attempt count restarts once**: it is counted under a key derived
+  from the digest's salt, and the new digest has a new salt. Only after a correct passphrase.
+- **Rollback.** Choosing `.never` or `.report` again stops further upgrades and undoes none. An
+  upgraded digest keeps verifying on swift-identity 0.15.0 or later. Going back to a build on
+  swift-identity before 0.15.0 means issuing each upgraded person a new passphrase.
+
+### Added
+- **`PassphraseUpgrading`**, the app's choice, in three values:
+  - `.never`, **the default everywhere**: the `Authenticator` is asked exactly as before.
+  - `.report(outcomes:)`: each store says whether the digest it verified against needs upgrading.
+    Nothing is written.
+  - `.rewrite(generator:parameters:outcomes:)`: an outdated digest is replaced, after every
+    credential presented has verified and never otherwise. `generator` is a closure that makes the
+    generator the replacement's salt is drawn from, the same shape `SignInGate` takes for session
+    tokens. It has no default: this package still names no system generator. It is called once per
+    authentication attempt.
+- **`outcomes`**, how the app hears: a closure given swift-identity's `[PassphraseUpgrade]`, one
+  per credential in the order presented, once for each set of credentials that authenticated. It
+  is called before the app's admission rule and never for a refusal. Every value may be logged: a
+  subject ID and two scheme identifiers, no passphrase, salt or digest. **No outcome changes a
+  sign-in.**
+- **A new defaulted parameter, `upgrading:`,** on `CLISignIn.signIn`, `StepUp.init`,
+  `SignInGate.init` and both `ConnectionPassword` initialisers, and the stored properties
+  `StepUp.upgrading` and `SignInGate.upgrading`. `CLISignIn.signIn` and `SignInGate` hand their
+  choice to each lease's `StepUp`, so `AccessLease.reverify` follows it too.
+- **DocC article "Upgrading stored passphrases"**, a README section of the same name, and a
+  section in `AccountSignInGuide.md`.
+
+### How each path behaves
+- **Command-line sign-in** (`CLISignIn.signIn`) and **the SSH sign-in gate** (`SignInGate`): each
+  source's credentials are authenticated under the choice. A source whose credentials don't
+  resolve reports nothing and passes to the next, as before.
+- **Step-up** (`AccessLease.reverify`): the step-up's credentials are authenticated under
+  `StepUp.upgrading`. The outcome is reported once they verify, whether or not the step-up is
+  then accepted.
+- **SSH connection password** (`ConnectionPassword`): decided while the client waits, with nobody
+  to ask. A rewrite never waits there: swift-identity tries the store's lock once, and a held lock
+  gives the verdict it would have given, with the outcome `busy`. `outcomes` is awaited before
+  the verdict, so it should write a log line and return. A password verified at connect is the
+  gate's sign-in, so the gate asks nothing more about it.
+- **`SSHKeyStore`** is unchanged. It holds no passphrase and inherits swift-identity's default, so
+  a remembered key's outcome is `unsupported`.
+
+### Changed
+- **swift-identity's minimum is now 0.16.0** (`from: "0.16.0"`; was `from: "0.15.0"`).
+  `Package.resolved` was resolved from the repositories `Package.swift` names, with no mirror and
+  no local path: swift-identity 0.16.0; nothing else moved. swift-identity 0.16.0's own change
+  reaches an app that administers a credential directory through it whatever it chooses here: its
+  `IdentityDirectory` takes a lock for every change, so a directory contains `verifiers.lock`
+  after the first administrative write.
+- **swift-cli-kit's minimum is unchanged, 3.0.0** (3.0.3 resolved).
+- **Refusal reasons, stated exactly.** With `.never` this package still reads only
+  `Authenticator.authentication(for:)`, which carries no reason. With `.report` or `.rewrite` it
+  calls `Authenticator.authenticate(_:upgrading:)`, whose answer does carry one; it is dropped in
+  the one function that reads it (`PassphraseUpgrading.authentication(for:by:)`, not public), and
+  no source, presenter, admission rule or `outcomes` closure is given it. A refusal still reads
+  "Sign-in failed" and nothing else.
+
+### Tests
+- 159 tests (113 and 46; 19 new test functions, 14 of them run once for each of two paths). The outdated
+  digest is not the code under test's: `Tests/UpgradeFixtures/identity-0.14.0/` is a directory
+  swift-identity 0.14.0 wrote, from a scratch package pinned to `exact: "0.14.0"`; its README says
+  how. Each test signs in against a private copy, against real `ReloadingCredentialStore` and
+  `FileCredentialStore`.
+- For each of command-line sign-in, step-up, SSH connection password and the SSH gate: the default
+  leaves the directory byte for byte as it was, with no lock file; report answers `needed` for the
+  0.14.0 digest and `notNeeded` for a current one and writes nothing; rewrite replaces the one
+  line with exactly the digest swift-identity derives from the app's seeded generator, every other
+  byte kept, and the next sign-in answers `notNeeded`; a wrong passphrase reports nothing and
+  changes nothing under every choice; a store that implements none of it answers `unsupported`; a
+  held lock answers `busy` while it is still held, and a later sign-in upgrades; a read-only
+  verifiers file answers `failed(_, .readOnly)`. The sign-in succeeds in every one of the last
+  three.
+- Also: outcomes are reported before admission; `CLISignIn.signIn` hands its choice to the lease;
+  credentials presented together get one outcome each; a remembered SSH key answers
+  `unsupported` and still signs in.
+- `IdentityFixture` and `PassphraseStoreFixture` gain `init(over:store:)`. `UpgradeFixtures` is a
+  test-support target, not a product.
+
 ## [0.7.0] - 2026-12-08
 
 ### Changed
