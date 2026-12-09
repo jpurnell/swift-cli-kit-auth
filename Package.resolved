@@ -6,7 +6,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/DesignTokens.git",
       "state" : {
-        "revision" : "4d620b3b4fce382005da31e71a9525a4634091ba",
+        "revision" : "eb04b7ccb382e46ceedf80e9c43f53895eb5a4dc",
         "version" : "0.29.1"
       }
     },
@@ -33,7 +33,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/swift-cli-kit.git",
       "state" : {
-        "revision" : "730238fb4e5600ef78a8c1e3c27ad264a4e1b5b3",
+        "revision" : "f6caf739635e8edf68e93fb7d6bbc815f5a80b05",
         "version" : "3.0.3"
       }
     },
