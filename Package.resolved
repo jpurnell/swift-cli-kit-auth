@@ -78,7 +78,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/swift-identity.git",
       "state" : {
-        "revision" : "c86384248fd0241e0468b2771cc995bf8d06f64a",
+        "revision" : "c22e5f1f96cb41a9ae61f0a013b88dc547fbb7f6",
         "version" : "0.16.0"
       }
     },
