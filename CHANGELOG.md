@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-11
+
+The swift-identity range is widened to admit 1.0.0; no code change. swift-identity 1.0.0 is 0.16.0
+promoted with a written compatibility promise: the same behaviour and API (only `Hex`, which this
+package does not use, became internal). The range was `from: "0.16.0"`, which SwiftPM reads as
+below 1.0.0, so an app could not resolve identity 1.0.0 alongside this package. It is now
+`"0.16.0"..<"2.0.0"`; the minimum is unchanged. Built and tested (46 tests) against 1.0.0.
+
 ## [0.8.0] - 2026-12-08
 
 An app can now have a stored passphrase digest reported or upgraded when its owner signs in.
