@@ -1,13 +1,13 @@
 {
-  "originHash" : "97641ee4ee6a1c50ab13fd7eb622b9ddd4d403a09e6b277b78b60ec61083926e",
+  "originHash" : "b777a5f20032b4db4221e69d0557879781085279cde6a546de371e16b7a3776e",
   "pins" : [
     {
       "identity" : "designtokens",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/DesignTokens.git",
       "state" : {
-        "revision" : "eb04b7ccb382e46ceedf80e9c43f53895eb5a4dc",
-        "version" : "0.29.1"
+        "revision" : "a71f00075c4ebe76923ae55e58974bf8eaf087fb",
+        "version" : "1.1.0"
       }
     },
     {
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/swift-cli-kit.git",
       "state" : {
-        "revision" : "f6caf739635e8edf68e93fb7d6bbc815f5a80b05",
-        "version" : "3.0.3"
+        "revision" : "f5ab32cee00bedd1f4e6e1344c0377bcacfff2a2",
+        "version" : "3.1.2"
       }
     },
     {
@@ -78,8 +78,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/swift-identity.git",
       "state" : {
-        "revision" : "c22e5f1f96cb41a9ae61f0a013b88dc547fbb7f6",
-        "version" : "0.16.0"
+        "revision" : "6027119d6ae3084ea7fc379d94475448419ea92d",
+        "version" : "1.0.0"
       }
     },
     {
@@ -87,8 +87,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-nio.git",
       "state" : {
-        "revision" : "7b21dca05cdb80b9806b3000ccc375d3306544e5",
-        "version" : "2.105.3"
+        "revision" : "7934ad32eaff7925ae07ec4eb1b06e7cfaabd0c8",
+        "version" : "2.106.0"
       }
     },
     {
@@ -96,8 +96,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-nio-ssh.git",
       "state" : {
-        "revision" : "86d7e386aeb814d63671713c5f4752b85f2de766",
-        "version" : "0.15.3"
+        "revision" : "787f7de9f6b952338cb4af7378fe12ad111c1804",
+        "version" : "0.15.4"
       }
     },
     {
@@ -105,8 +105,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-system.git",
       "state" : {
-        "revision" : "640e5755b5826f4437eaeedd366fd776737db62c",
-        "version" : "1.9.0"
+        "revision" : "97add3185a407c9c2a8b5a09578c49bda2706dba",
+        "version" : "1.9.1"
       }
     },
     {

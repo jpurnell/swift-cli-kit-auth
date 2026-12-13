@@ -15,8 +15,8 @@ let package = Package(
         .library(name: "SwiftCLIKitAuthSSH", targets: ["SwiftCLIKitAuthSSH"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/jpurnell/swift-cli-kit.git", from: "3.0.0"),
-        .package(url: "https://github.com/jpurnell/swift-identity.git", "0.16.0"..<"2.0.0"),
+        .package(url: "https://github.com/jpurnell/swift-cli-kit.git", from: "3.1.2"),
+        .package(url: "https://github.com/jpurnell/swift-identity.git", from: "1.0.0"),
         // Apple's, and already resolved through swift-cli-kit, so it adds nothing to download.
         .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.4.3"),
         // Apple's, and already resolved through swift-identity: SHA-256 for SSH key fingerprints.

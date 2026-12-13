@@ -46,7 +46,7 @@ dependencies: [
 ## What 0.4 adds
 
 - Ctrl-C or Escape cancels a device sign-in while it waits for approval, and stops the flow's
-  polling. Requires swift-cli-kit 3.0.0 and swift-crypto 5.1.2 or later.
+  polling. Requires swift-cli-kit 3.1.2 and swift-crypto 5.1.2 or later.
 
 ## What 0.7 changes
 
@@ -59,7 +59,7 @@ dependencies: [
 ## What 0.8 adds
 
 - `PassphraseUpgrading`: your app's choice about upgrading a stored passphrase digest at sign-in,
-  passed through to SwiftIdentity 0.16.0, which this version requires. The default changes
+  passed through to SwiftIdentity, which this version requires at 1.0.0 or later. The default changes
   nothing. See below.
 
 ## Upgrading stored passphrases

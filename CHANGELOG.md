@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-13
+
+Dependency floors only; no code change. swift-cli-kit's minimum moves from 3.0.0 to 3.1.2, the
+first release that admits DesignTokens 1.x (every earlier swift-cli-kit capped DesignTokens below
+1.0), so a graph that includes this package can now take DesignTokens 1.x. swift-identity's
+requirement moves from `"0.16.0"..<"2.0.0"` to `from: "1.0.0"`. Resolved and tested: swift-cli-kit
+3.1.2, swift-identity 1.0.0, DesignTokens 1.1.0, SwiftSecureFileStore 1.0.0; 46 tests in 7 suites pass.
+
 ## [0.8.1] - 2026-12-11
 
 The swift-identity range is widened to admit 1.0.0; no code change. swift-identity 1.0.0 is 0.16.0
