@@ -7,6 +7,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-24
+
+The public API of both products, `SwiftCLIKitAuth` and `SwiftCLIKitAuthSSH`, is frozen on purpose:
+from here a removal or an incompatible change needs 2.0.0. The list of what is frozen, and the
+check that produced it, are in `project/summaries/2026-12-24_SwiftCLIKitAuth_1.0.0.md`. The named
+consumer is SwiftKeychain's `KeychainTokenCache` (its `CLIAuth` trait), a `TokenCache`.
+
+### Changed (breaking)
+- `ConnectionKey.connection` is internal. It is the task-local through which `SignInGate` tells
+  `ConnectionKey` which connection it is signing in, and the gate is its only setter. Public, any
+  code could name a key that the connection never proved it holds, because `SSHClientIdentity`
+  has a public initialiser. `ConnectionKey()` and `SignInGate` are unchanged; code that read or
+  set the task-local itself must go through `SignInGate`.
+
+### Verified
+- **No 0.x type in a public signature.** A public symbol graph of both products names types from
+  the standard library, Foundation, `_Concurrency`, SwiftIdentity (1.0.0), SwiftCLIKit and
+  SwiftCLIKitSSH (3.1.2), and this package only. NIOSSH appears once, in a doc comment.
+- **Linux.** Built and tested on Ubuntu 26.04.1 x86_64 with Swift 6.4.3: all 159 tests pass and
+  there are no warnings. The test support no longer uses `OSAllocatedUnfairLock`, which is in the
+  `os` module that Linux lacks; a Foundation `NSLock` box replaces it. No library code changed for
+  Linux.
+- **159 tests in 18 suites pass** (113 for the core, 46 for SSH). The 0.8.1 and 0.8.2 entries
+  below say 46: that was the SSH run alone. 0.8.2, rerun unchanged on 2026-12-24, passes all
+  159; 0.8.1 was not rerun.
+
+### Behaviour carried into the contract
+- Passphrase digest upgrading (0.8.0) stays the app's choice: `PassphraseUpgrading.never`, the
+  default, asks nothing and writes nothing; `report` and `rewrite` are opt-in. Read the 0.8.0
+  entry before choosing `rewrite`.
+
+### Dependencies
+- Unchanged: swift-cli-kit `from: "3.1.2"`, swift-identity `from: "1.0.0"`, swift-crypto
+  `from: "5.1.2"`.
+- swift-nio-ssh `from: "0.15.0"` (and swift-nio) are named for the SSH **tests** only, to drive a
+  real NIOSSH client in `ConnectionPasswordWireTests`; no library target links them, and
+  swift-cli-kit's `SwiftCLIKitSSH` already brings them into every graph. swift-nio-ssh is 0.x, so
+  **its floor here is expected to move**: each release of it is a routine repin, and its 1.0 would
+  raise the floor to `from: "1.0.0"`. Such a change is planned, not drift, and touches no public API.
+
 ## [0.8.2] - 2026-12-13
 
 Dependency floors only; no code change. swift-cli-kit's minimum moves from 3.0.0 to 3.1.2, the
@@ -242,3 +282,16 @@ terminal or at SSH connect (experience C). Remembered SSH keys and the SSH sign-
   `SessionStore` token and re-resolves it every `reresolveEvery`, so revoking the subject ends it
   within one interval; it never keeps the sign-in credentials. `reverify(minimum:maximumAge:)`
   steps up for the same subject only.
+
+[Unreleased]: https://github.com/jpurnell/swift-cli-kit-auth/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/jpurnell/swift-cli-kit-auth/compare/v0.8.2...v1.0.0
+[0.8.2]: https://github.com/jpurnell/swift-cli-kit-auth/compare/v0.8.1...v0.8.2
+[0.8.1]: https://github.com/jpurnell/swift-cli-kit-auth/compare/v0.8.0...v0.8.1
+[0.8.0]: https://github.com/jpurnell/swift-cli-kit-auth/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/jpurnell/swift-cli-kit-auth/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/jpurnell/swift-cli-kit-auth/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/jpurnell/swift-cli-kit-auth/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/jpurnell/swift-cli-kit-auth/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/jpurnell/swift-cli-kit-auth/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/jpurnell/swift-cli-kit-auth/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/jpurnell/swift-cli-kit-auth/releases/tag/v0.1.0

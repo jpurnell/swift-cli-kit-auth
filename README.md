@@ -3,14 +3,15 @@
 Account sign-in for [SwiftCLIKit](https://github.com/jpurnell/swift-cli-kit) apps, on
 [SwiftIdentity](https://github.com/jpurnell/swift-identity).
 
-**Status: 0.8.0.** Command-line sign-in (a password, a one-time code, or an OAuth device
+**Status: 1.0.0.** The public API of both products is frozen: a removal or an incompatible
+change needs 2.0. Tested on macOS and on Linux (Ubuntu x86_64). Command-line sign-in (a password, a one-time code, or an OAuth device
 sign-in) that can stay signed in between runs, SSH password sign-in, and SSH apps with accounts:
 remembered SSH keys and an SSH sign-in gate. A stored passphrase digest can be upgraded when its
 owner signs in, if the app asks.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/jpurnell/swift-cli-kit-auth.git", from: "0.8.0"),
+    .package(url: "https://github.com/jpurnell/swift-cli-kit-auth.git", from: "1.0.0"),
 ]
 ```
 
@@ -20,8 +21,9 @@ dependencies: [
   gathers the credentials, asks your app whether it admits them, and holds the session.
 - **A refusal never says why.** Every refusal reads "Sign-in failed"; the reason goes to
   SwiftIdentity's audit trail only.
-- **It depends on swift-cli-kit and swift-identity only.** A sign-in method's own package, such
-  as swift-oauth for device sign-in, is your app's dependency, never this one's.
+- **It depends on swift-cli-kit and swift-identity only**, plus swift-crypto for SSH key
+  fingerprints, which swift-identity already brings in. A sign-in method's own package, such as
+  swift-oauth for device sign-in, is your app's dependency, never this one's.
 
 ## What 0.1 includes
 
@@ -61,6 +63,15 @@ dependencies: [
 - `PassphraseUpgrading`: your app's choice about upgrading a stored passphrase digest at sign-in,
   passed through to SwiftIdentity, which this version requires at 1.0.0 or later. The default changes
   nothing. See below.
+
+## What 1.0 means
+
+- The public API of `SwiftCLIKitAuth` and `SwiftCLIKitAuthSSH` is the contract; every public type
+  in a signature comes from this package, SwiftIdentity 1.x, SwiftCLIKit 3.x, Foundation or the
+  standard library. No 0.x package's type is part of it.
+- One narrowing from 0.8.2: `ConnectionKey.connection`, the task-local `SignInGate` sets, is
+  internal. `ConnectionKey()` and `SignInGate` work as before.
+- `PassphraseUpgrading.never` stays the default: nothing is upgraded unless your app asks.
 
 ## Upgrading stored passphrases
 
@@ -117,7 +128,7 @@ See **[AccountSignInGuide.md](AccountSignInGuide.md)**.
 ## Requirements
 
 - Swift 6.2+
-- macOS 14+, iOS 17+ or visionOS 1+, or Linux
+- macOS 14+, iOS 17+ or visionOS 1+, or Linux (built and tested on Ubuntu 26.04 x86_64)
 
 ## License
 

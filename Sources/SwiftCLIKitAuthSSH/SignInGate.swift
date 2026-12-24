@@ -18,7 +18,10 @@ import os
 /// connection it's looking at.
 public struct ConnectionKey: CredentialSource {
     /// The connection the current sign-in is for, set by ``SignInGate`` around each sign-in.
-    @TaskLocal public static var connection: SSHClientIdentity?
+    ///
+    /// Internal since 1.0.0: only the gate, which saw the connection, may say which key it
+    /// presented. Public, any code could name a key the connection never proved it holds.
+    @TaskLocal static var connection: SSHClientIdentity?
 
     /// Creates the source.
     public init() {}
