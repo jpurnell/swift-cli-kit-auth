@@ -1,6 +1,6 @@
 # swift-cli-kit-auth 1.0.0 — release record
 
-**Date:** 2026-12-24. **Tag:** `v1.0.0` (pending the owner's sign-off of the list below).
+**Date:** 2026-12-24. **Tag:** `v1.0.0`. **Signed off:** the owner approved the frozen list below, including `ConnectionKey.connection` made internal, on 2026-12-24.
 **Bar:** tier L of the release-train proposal (`development-guidelines-project/plans/proposals/ShippedBarAndReleaseTrain.md` §4).
 **Named consumer:** SwiftKeychain's `KeychainTokenCache` (trait `CLIAuth`), a `TokenCache`.
 
@@ -106,7 +106,7 @@ Starscream (Ubuntu 26.04.1 LTS, x86_64, kernel 7.0.0), Swift 6.4.3, from an rsyn
 
 ## Still open
 
-- The owner signs off the frozen list above.
+- ~~The owner signs off the frozen list above.~~ Approved 2026-12-24.
 - Tag `v1.0.0`, push with `--follow-tags`, record `git ls-remote --tags origin`.
 - SwiftKeychain repins `from: "1.0.0"` and resolves `KeychainTokenCache` against the tag from a
   clean resolve (rule 5); that evidence is recorded there and copied here.

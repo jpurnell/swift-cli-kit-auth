@@ -142,7 +142,8 @@ SignInPresenter ◀────────────────────�
       two releases; CI on `main` was not looked at for them.
 - [x] 1.0.0 prepared 2026-12-24 (see Roadmap, 1.0): public API frozen, `ConnectionKey.connection`
       made internal, Linux run recorded, 159 tests in 18 suites pass on macOS and Linux.
-- [ ] Owner signs off the frozen API list; tag `v1.0.0` and push; `git ls-remote` shows it.
+- [x] Owner signed off the frozen API list 2026-12-24 (with `ConnectionKey.connection` internal) and approved the tag and push.
+- [ ] Tag `v1.0.0` and push; `git ls-remote` shows it.
 - [ ] SwiftKeychain repins `from: "1.0.0"` and resolves `KeychainTokenCache` (trait `CLIAuth`)
       against the tag from a clean resolve: the named consumer (bar rule 5).
 
