@@ -119,8 +119,13 @@ Starscream (Ubuntu 26.04.1 LTS, x86_64, kernel 7.0.0), Swift 6.4.3, from an rsyn
   CI on `main` for that push (run 51605988887) was still queued after 9 minutes and was not
   seen to finish. The nightly runs since 2026-12-18 fail at the workflow's "Checkout corpus"
   step (a telemetry checkout timing out), not at a check.
-- SwiftKeychain repins `from: "1.0.0"` and resolves `KeychainTokenCache` against the tag from a
-  clean resolve (rule 5); that evidence is recorded there and copied here.
+- ~~SwiftKeychain repins `from: "1.0.0"` and resolves `KeychainTokenCache` against the tag from a
+  clean resolve (rule 5).~~ Done 2026-12-24, reported by the SwiftKeychain session (Swift 6.4.3,
+  macOS arm64): manifest `from: "0.4.0"` → `from: "1.0.0"`; `swift package update
+  --enable-all-traits swift-cli-kit-auth` resolved it at 1.0.0 (`dc3fbcc`), swift-identity at
+  1.0.0, nothing else moved. `KeychainTokenCache` builds with no code change; `swift test
+  --enable-all-traits` (CLIAuth and OAuth) passes 69 tests in 8 suites with 0 warnings, and 51 in
+  6 suites with no traits. That repin is committed in SwiftKeychain and pushed when its owner says.
 - Stack-map overlay diff (gate G7): prepared for the owner, not written. Below.
 
 ## Prepared overlay diff (G7; not applied)

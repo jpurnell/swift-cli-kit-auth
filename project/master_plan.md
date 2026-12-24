@@ -144,8 +144,8 @@ SignInPresenter ◀────────────────────�
       made internal, Linux run recorded, 159 tests in 18 suites pass on macOS and Linux.
 - [x] Owner signed off the frozen API list 2026-12-24 (with `ConnectionKey.connection` internal) and approved the tag and push.
 - [x] `v1.0.0` tagged and pushed 2026-12-24; `git ls-remote` shows it at `dc3fbcc`. CI for that push was queued and not seen to finish.
-- [ ] SwiftKeychain repins `from: "1.0.0"` and resolves `KeychainTokenCache` (trait `CLIAuth`)
-      against the tag from a clean resolve: the named consumer (bar rule 5).
+- [x] SwiftKeychain repinned `from: "1.0.0"` and resolved `KeychainTokenCache` (trait `CLIAuth`)
+      against the tag 2026-12-24, no code change, 69 tests pass: the named consumer (bar rule 5).
 
 ---
 
@@ -222,7 +222,7 @@ Asked for by the owner on 2026-12-24 so SwiftKeychain can freeze `KeychainTokenC
 - [x] Linux: built and tested on Starscream; `OSAllocatedUnfairLock` in test support replaced with
       an `NSLock` box.
 - [x] CHANGELOG link references added (there were none before 1.0.0).
-- [ ] Owner sign-off, tag, push; SwiftKeychain repin.
+- [x] Owner sign-off, tag, push (2026-12-24); SwiftKeychain resolves the tag.
 
 ### Future
 - Proposal §14: SSH certificates (blocked upstream), biometric unlock, a SwiftUI presenter,
