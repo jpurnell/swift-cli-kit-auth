@@ -3,7 +3,6 @@
 // Created by Justin Purnell on 2026-10-25.
 
 import Foundation
-import os
 
 /// A clock that moves only when a test advances it, so an interval elapses without waiting.
 ///
@@ -49,7 +48,7 @@ struct ManualClock: Clock {
         var cancelled: Set<UInt64> = []
     }
 
-    private let state = OSAllocatedUnfairLock(initialState: State())
+    private let state = Locked(initialState: State())
 
     var now: Instant {
         state.withLock { $0.now }

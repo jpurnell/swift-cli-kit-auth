@@ -8,7 +8,6 @@ import Darwin
 import Glibc
 #endif
 import Foundation
-import os
 import SwiftCLIKitAuth
 import SwiftIdentity
 import Testing
@@ -16,7 +15,7 @@ import UpgradeFixtures
 
 /// A wall-clock stand-in the test moves by hand.
 struct TestDate: Sendable {
-    private let current = OSAllocatedUnfairLock(initialState: Date(timeIntervalSince1970: 1_800_000_000))
+    private let current = Locked(initialState: Date(timeIntervalSince1970: 1_800_000_000))
 
     /// The current instant.
     var instant: Date {
