@@ -107,7 +107,18 @@ Starscream (Ubuntu 26.04.1 LTS, x86_64, kernel 7.0.0), Swift 6.4.3, from an rsyn
 ## Still open
 
 - ~~The owner signs off the frozen list above.~~ Approved 2026-12-24.
-- Tag `v1.0.0`, push with `--follow-tags`, record `git ls-remote --tags origin`.
+- ~~Tag `v1.0.0`, push with `--follow-tags`, record `git ls-remote --tags origin`.~~ Done
+  2026-12-24 (annotated tag; the pre-push hook ran the gate with `--release-boundary` and passed):
+
+  ```
+  dc3fbcc2a60d375e6c645ffd21f28a1059e688fe	refs/heads/main
+  187669a18bc8eb768a08df23a90fe698463456a6	refs/tags/v1.0.0
+  dc3fbcc2a60d375e6c645ffd21f28a1059e688fe	refs/tags/v1.0.0^{}
+  ```
+
+  CI on `main` for that push (run 51605988887) was still queued after 9 minutes and was not
+  seen to finish. The nightly runs since 2026-12-18 fail at the workflow's "Checkout corpus"
+  step (a telemetry checkout timing out), not at a check.
 - SwiftKeychain repins `from: "1.0.0"` and resolves `KeychainTokenCache` against the tag from a
   clean resolve (rule 5); that evidence is recorded there and copied here.
 - Stack-map overlay diff (gate G7): prepared for the owner, not written. Below.
