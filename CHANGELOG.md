@@ -212,7 +212,7 @@ it because it is new public API and a higher minimum for swift-identity.
 ### Added
 
 - Staying signed in between command-line runs (design:
-  `project/plans/proposals/2026-10-26_RememberedSignIn.md`).
+  `project/plans/completed/2026-10-26_RememberedSignIn.md`).
   - `TokenCache`, and `FileTokenCache`: a token in an owner-only file the app places. Written 0600
     and renamed into place; a missing directory is created 0700. A file others can read, a
     symlink, a directory others can write, and a file larger than any token are refused.
