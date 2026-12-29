@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- swift-identity resolved at 1.4.0 (from 1.0.0). No code change.
+
 ## [1.0.0] - 2026-12-24
 
 The public API of both products, `SwiftCLIKitAuth` and `SwiftCLIKitAuthSSH`, is frozen on purpose:

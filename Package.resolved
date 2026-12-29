@@ -78,8 +78,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/swift-identity.git",
       "state" : {
-        "revision" : "6027119d6ae3084ea7fc379d94475448419ea92d",
-        "version" : "1.0.0"
+        "revision" : "01d59e0ad40169ba6c315427968e922593d46c5e",
+        "version" : "1.4.0"
       }
     },
     {
@@ -110,12 +110,21 @@
       }
     },
     {
+      "identity" : "swiftsealedstore",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/jpurnell/SwiftSealedStore.git",
+      "state" : {
+        "revision" : "4c45f2028272c2be9c464185b6162f619a0f7b7c",
+        "version" : "1.0.1"
+      }
+    },
+    {
       "identity" : "swiftsecurefilestore",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/SwiftSecureFileStore.git",
       "state" : {
-        "revision" : "eb02c9f2da3992eaa884d03917d4d3cb134b1e70",
-        "version" : "1.0.0"
+        "revision" : "023f1a769c0c251f52a84103dc2140924cb882d9",
+        "version" : "1.2.0"
       }
     }
   ],
