@@ -1,5 +1,5 @@
 # Vendored framework — replaceable, never tracked. See development-guidelines/scripts/update.sh
-development-guidelines/
+/development-guidelines
 
 # Claude Code local settings (personal preferences, not shared)
 .claude/settings.local.json
